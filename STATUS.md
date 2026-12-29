@@ -1,1 +1,1 @@
-Core • Provider adapters, scoring, SQLite records, gates and exports implemented. Integration tests pending.
+Application • Shared API and dashboard implemented. Offline integration and visual verification pending.
