@@ -113,7 +113,12 @@ class Dataset(Model):
 
     @property
     def fingerprint(self):
-        raw = json.dumps([c.model_dump() for c in self.cases], sort_keys=True, ensure_ascii=False)
+        # Serialize implicit and explicit zero tolerances identically across CSV, JSON and SQLite.
+        rows = [c.model_dump() for c in self.cases]
+        for row in rows:
+            if row["tolerance"] == 0:
+                row["tolerance"] = 0
+        raw = json.dumps(rows, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(raw.encode()).hexdigest()
 
 

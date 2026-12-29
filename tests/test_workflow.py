@@ -28,6 +28,7 @@ def test_import(db):
     d = read_dataset("numbers", data, "csv")
     key = db.add_dataset(d)
     assert db.dataset(key) == d
+    assert db.dataset(key).fingerprint == key
     assert (
         key
         == read_dataset("copy", json.dumps([d.cases[0].model_dump()]).encode(), "json").fingerprint
