@@ -1,0 +1,10 @@
+.venv/
+.env
+*.db*
+*.sqlite*
+__pycache__/
+.*cache/
+*.egg-info/
+dist/
+build/
+.streamlit/secrets.toml
