@@ -1,0 +1,40 @@
+{
+  "provider": "offline (simulated)",
+  "cases": 108,
+  "executions": 324,
+  "seconds": 2.001426,
+  "cases_per_second": 161.88,
+  "median_ms": 0.017486,
+  "p95_ms": 0.265442,
+  "peak_rss_mib": 206.28,
+  "persisted": 324,
+  "runs": {
+    "baseline": {
+      "passed": 93,
+      "failed": 15,
+      "error": 0
+    },
+    "improved": {
+      "passed": 106,
+      "failed": 2,
+      "error": 0
+    },
+    "regressed": {
+      "passed": 69,
+      "failed": 39,
+      "error": 0
+    }
+  },
+  "comparisons": {
+    "improved": {
+      "gate": "PASS",
+      "regressions": 2,
+      "improvements": 15
+    },
+    "regressed": {
+      "gate": "FAIL",
+      "regressions": 34,
+      "improvements": 10
+    }
+  }
+}
