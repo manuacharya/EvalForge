@@ -1,1 +1,1 @@
-Foundation • Python package, bounded dataset import and synthetic cases. Engine and verification pending.
+Core • Provider adapters, scoring, SQLite records, gates and exports implemented. Integration tests pending.

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "evalforge"
 version = "1.0.0"
 requires-python = ">=3.12"
-dependencies = ["fastapi>=0.115,<1","uvicorn>=0.30","pydantic>=2.10,<3","streamlit>=1.48,<2","plotly>=6,<7","jsonschema>=4.23","google-genai>=1.40,<3","python-multipart>=0.0.20","httpx>=0.28"]
+dependencies = ["fastapi>=0.115,<1","uvicorn>=0.30","pydantic>=2.10,<3","streamlit>=1.48,<2","plotly>=6,<8","jsonschema>=4.23","google-genai>=1.40,<4","python-multipart>=0.0.20","httpx>=0.28"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8","ruff>=0.11","build"]
