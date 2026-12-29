@@ -1,4 +1,6 @@
+import base64
 import csv
+from collections import Counter
 from html import escape
 from pathlib import Path
 
@@ -13,7 +15,14 @@ from evalforge.store import Store
 st.set_page_config(page_title="EvalForge", layout="wide", initial_sidebar_state="expanded")
 path = Path(__file__).parent
 html = st.html
-html("<style>" + path.joinpath("style.css").read_text() + "</style>")
+logo = base64.b64encode(path.joinpath("mark.svg").read_bytes()).decode()
+html(
+    "<style>"
+    + path.joinpath("style.css").read_text()
+    + ".brand::before{content:'';width:42px;height:42px;background:url(data:image/svg+xml;base64,"
+    + logo
+    + ") center/contain no-repeat}</style>"
+)
 db = Store()
 db.init()
 pages = [
@@ -31,11 +40,7 @@ nav = [
     "↗   Evaluation Reports",
 ]
 with st.sidebar:
-    html(
-        '<div class="brand">'
-        + path.joinpath("mark.svg").read_text()
-        + ' EvalForge</div><div class="cap">Workspace</div>'
-    )
+    html('<div class="brand">' + ' EvalForge</div><div class="cap">Workspace</div>')
     page = nav.index(st.radio("Workspace", nav, label_visibility="collapsed"))
     html(
         '<div class="foot">Test Intelligence.<br>Measure Quality.<br>Ship with Confidence.<br><br><span style="color:#cdf971">●</span> &nbsp; Local SQLite &nbsp; / &nbsp; v1.0.0</div>'
@@ -151,11 +156,11 @@ def centre():
         )
         fig.update_layout(
             height=155,
-            margin={"t": 10, "l": 5, "r": 12, "b": 5},
+            margin={"t": 10, "l": 46, "r": 22, "b": 28},
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             yaxis={"range": [0, 1.06], "tickformat": ".0%", "gridcolor": "#e6dfeb"},
-            xaxis={"type": "category"},
+            xaxis={"type": "category", "range": [-0.2, max(0.2, len(recent) - 0.8)]},
         )
         st.plotly_chart(fig, config={"displayModeBar": False}, theme=None)
         html(
@@ -164,9 +169,7 @@ def centre():
                 "".join(
                     row(escape(cat), str(n) + " lost")
                     for cat, n in sorted(
-                        __import__("collections")
-                        .Counter(x["category"] for x in r["rows"] if x["id"] in reg)
-                        .items(),
+                        Counter(x["category"] for x in r["rows"] if x["id"] in reg).items(),
                         key=lambda v: -v[1],
                     )[:3]
                 )

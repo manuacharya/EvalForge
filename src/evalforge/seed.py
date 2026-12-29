@@ -26,7 +26,7 @@ def seed():
         def add(cat, question, answer, method, difficulty="medium", i=i, country=country, **kwargs):
             cases.append(
                 Case(
-                    id=f"{cat[:3].upper()}-{i + 1:02}",
+                    id=f"{'ASK' if cat == 'Clarification' else cat[:3].upper()}-{i + 1:02}",
                     category=cat,
                     input=question,
                     expected=answer,
@@ -58,7 +58,7 @@ def seed():
             f"Return JSON with city (string) and count (integer) for {city}, {units} boxes. No other keys.",
             json.dumps({"city": city, "count": units}),
             "json",
-            schema_json={
+            expected_schema={
                 "type": "object",
                 "properties": {"city": {"type": "string"}, "count": {"type": "integer"}},
                 "required": ["city", "count"],

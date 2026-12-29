@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .models import Config, Dataset, Gates, Model, Name, Prompt, read_dataset
+from .responses import Comparison, DatasetInfo, PromptInfo, Result, Run, RunInfo
 from .store import Store
 
 app = FastAPI(title="EvalForge", version="1.0.0")
@@ -58,7 +59,7 @@ def health(db: DB) -> dict:
     return {"status": "ok", "version": "1.0.0", "baseline": db.baseline()}
 
 
-@app.get("/datasets")
+@app.get("/datasets", response_model=list[DatasetInfo])
 def datasets(db: DB) -> list[dict]:
     return db.datasets()
 
@@ -81,7 +82,7 @@ def upload(name: Name, file: UploadFile, db: DB) -> dict[str, str]:
     )
 
 
-@app.get("/prompts")
+@app.get("/prompts", response_model=list[PromptInfo])
 def prompts(db: DB) -> list[dict]:
     return db.prompts()
 
@@ -91,7 +92,7 @@ def prompt(p: Prompt, db: DB) -> dict[str, int]:
     return {"id": db.add_prompt(p)}
 
 
-@app.get("/runs")
+@app.get("/runs", response_model=list[RunInfo])
 def history(db: DB, offset: int = Query(0, ge=0, le=1000000)) -> list[dict]:
     return db.history(offset)
 
@@ -101,12 +102,12 @@ def execute(config: Config, db: DB) -> dict[str, int]:
     return {"id": db.execute(config)}
 
 
-@app.get("/runs/{key}")
+@app.get("/runs/{key}", response_model=Run)
 def run(key: int, db: DB) -> dict:
     return db.run(key)
 
 
-@app.get("/runs/{key}/results/{case_id:path}")
+@app.get("/runs/{key}/results/{case_id:path}", response_model=Result)
 def result(key: int, case_id: str, db: DB) -> dict:
     for row in db.run(key)["rows"]:
         if row["id"] == case_id:
@@ -126,8 +127,8 @@ class Pair(Model):
     gates: Gates = Gates()
 
 
-@app.post("/compare")
-@app.post("/gates")
+@app.post("/compare", response_model=Comparison)
+@app.post("/gates", response_model=Comparison)
 def comparison(pair: Pair, db: DB) -> dict:
     return db.assessment(pair.baseline, pair.candidate, pair.gates)
 

@@ -39,7 +39,7 @@ class Case(Model):
     tags: list[Name] = Field(default_factory=list, max_length=20)
     required: list[Text] = Field(default_factory=list, max_length=20)
     prohibited: list[Text] = Field(default_factory=list, max_length=20)
-    schema_json: dict | None = None
+    expected_schema: dict | None = None
     tolerance: float = Field(default=0, ge=0)
     threshold: Rate = 0.7
 
@@ -52,7 +52,7 @@ class Case(Model):
         if self.method == "json":
             from jsonschema import Draft202012Validator, SchemaError, ValidationError
 
-            s = self.schema_json
+            s = self.expected_schema
             if (
                 not s
                 or set(s) - {"type", "properties", "required", "additionalProperties"}
@@ -76,7 +76,7 @@ class Case(Model):
                 Draft202012Validator(s).validate(parse_json(self.expected))
             except (SchemaError, ValidationError, ValueError, RecursionError):
                 raise ValueError("Invalid schema or JSON reference") from None
-        elif self.schema_json is not None:
+        elif self.expected_schema is not None:
             raise ValueError("Schema requires JSON method")
         return self
 
@@ -134,7 +134,7 @@ def read_dataset(name, data, fmt):
             rows.append(
                 {
                     k: parse_json(v)
-                    if k in ("tags", "required", "prohibited", "schema_json")
+                    if k in ("tags", "required", "prohibited", "expected_schema")
                     else v
                     for k, v in row.items()
                     if v

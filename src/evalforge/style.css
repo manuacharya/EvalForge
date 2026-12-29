@@ -36,3 +36,7 @@ header[data-testid=stHeader]{background:transparent;height:2.5rem}
 [data-testid=stExpander]{background:white;border-radius:9px}
 [data-testid=stMetricValue]{font-weight:600}
 @media(max-width:800px){.hero{padding:16px}.big{font-size:35px}.tag{font-size:9px}.panel{padding:13px}.line{gap:4px}}
+[data-testid=stSidebar] label input[type=radio]{position:absolute;opacity:0}
+[data-testid=stSidebar] [role=radiogroup] label:focus-within{outline:1px solid #cdf971}
+[data-testid=stSidebar] [role=radiogroup] label{width:100%!important;cursor:pointer}
+[data-testid=stSidebar] [role=radiogroup] label p{font-size:15px}

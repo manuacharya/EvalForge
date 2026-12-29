@@ -48,10 +48,10 @@ def score(case, response):
             check("Valid JSON", False)
         else:
             check("Valid JSON", True)
-        required = case.schema_json["required"]
+        required = case.expected_schema["required"]
         n = sum(k in data for k in required) if isinstance(data, dict) else 0
         check("Required fields", n == len(required), n / len(required))
-        check("Schema", Draft202012Validator(case.schema_json).is_valid(data))
+        check("Schema", Draft202012Validator(case.expected_schema).is_valid(data))
         check("Reference values", data == parse_json(expected))
     for term in case.required:
         check(f"Requires {term}", norm(term) in norm(response))
@@ -143,7 +143,7 @@ class Gemini:
         return result.text, usage
 
     def generate(self, case, prompt, index):
-        return self.request(prompt, case.input, prompt.instruction, case.schema_json)
+        return self.request(prompt, case.input, prompt.instruction, case.expected_schema)
 
     def judge(self, case, prompt, answer):
         import json

@@ -156,6 +156,12 @@ class Store:
                 "insert into results values(?,?,?,?)",
                 [(key, c.dataset, r["id"], json.dumps(r)) for r in rows],
             )
+        pending = []
+
+        def flush(db):
+            db.executemany("update results set data=? where run=? and id=?", pending)
+            pending.clear()
+
         status = "interrupted"
         try:
 
@@ -165,11 +171,10 @@ class Store:
             with ThreadPoolExecutor(max_workers=c.workers) as pool:
                 stream = map(work, range(len(rows))) if live else pool.map(work, range(len(rows)))
                 for i, result in enumerate(stream):
-                    with self.db() as db:
-                        db.execute(
-                            "update results set data=? where run=? and id=?",
-                            (json.dumps(result), key, result["id"]),
-                        )
+                    pending.append((json.dumps(result), key, result["id"]))
+                    if live or len(pending) >= 32:
+                        with self.db() as db:
+                            flush(db)
                     rows[i] = result
                     if progress:
                         progress(i + 1, len(rows))
@@ -178,6 +183,7 @@ class Store:
             status = "errors" if any(r["status"] == "error" for r in rows) else "complete"
         finally:
             with self.db() as db:
+                flush(db)
                 db.execute(
                     "update runs set summary=?,status=?,finished=? where id=?",
                     (json.dumps(summarize(rows, c.model_dump())), status, now(), key),
